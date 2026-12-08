@@ -8,7 +8,7 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @Configuration
 public class WebConfiguration implements WebMvcConfigurer {
     //url del frontend mi arriva da application.properties del servizio che utilizza
-    // questa libreria che diventerÀ infrastruttura
+    // questa libreria che diventerà infrastruttura
 
     // questa È la variabile che mi permette di recuperare l'url, il nome della proprietà
     // è decisa da me

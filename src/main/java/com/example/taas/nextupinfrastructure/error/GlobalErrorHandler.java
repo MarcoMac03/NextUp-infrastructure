@@ -5,38 +5,33 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-
-import java.util.Map;
+import com.example.taas.nextupinfrastructure.exceptions.NotFoundException;
+import com.example.taas.nextupinfrastructure.exceptions.BadRequestException;
+import com.example.taas.nextupinfrastructure.exceptions.ConflictException;
 
 @RestControllerAdvice
 public class GlobalErrorHandler {
     @ExceptionHandler(NotFoundException.class)
-    public ResponseEntity<Map<String, Object>> handleNotFound(NotFoundException ex, HttpServletRequest req) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of(
-                "status", 404,
-                "error", "Not Found",
-                "message", ex.getMessage(),
-                "path", req.getRequestURI()
-        ));
+    public ResponseEntity<ErrorDTO> handleNotFound(NotFoundException ex, HttpServletRequest req) {
+        return toResponse(HttpStatus.NOT_FOUND, ex, req);
     }
 
     @ExceptionHandler(BadRequestException.class)
-    public ResponseEntity<Map<String, Object>> handleBadRequest(BadRequestException ex, HttpServletRequest req) {
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of(
-                "status", 400,
-                "error", "Bad Request",
-                "message", ex.getMessage(),
-                "path", req.getRequestURI()
-        ));
+    public ResponseEntity<ErrorDTO> handleBadRequest(BadRequestException ex, HttpServletRequest req) {
+        return toResponse(HttpStatus.BAD_REQUEST, ex, req);
     }
 
     @ExceptionHandler(ConflictException.class)
-    public ResponseEntity<Map<String, Object>> handleConflict(ConflictException ex, HttpServletRequest req) {
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
-                "status", 400,
-                "error", "Conflict",
-                "message", ex.getMessage(),
-                "path", req.getRequestURI()
+    public ResponseEntity<ErrorDTO> handleConflict(ConflictException ex, HttpServletRequest req) {
+        return toResponse(HttpStatus.CONFLICT, ex, req);
+    }
+
+    private ResponseEntity<ErrorDTO> toResponse(HttpStatus status, Exception ex, HttpServletRequest req) {
+        return ResponseEntity.status(status).body(new ErrorDTO(
+                status.value(),
+                status.getReasonPhrase(),
+                ex.getMessage(),
+                req.getRequestURI()
         ));
     }
 }
